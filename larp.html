@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WXNAD MOREIRA — Script Generator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#040404;color:#f0f0f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden}
+.bg{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#140505 0%,#080202 50%,#020000 100%);z-index:0}
+.wrap{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;padding:2rem}
+.card{background:linear-gradient(145deg,rgba(18,18,22,0.95),rgba(10,10,12,0.98));border-radius:24px;padding:1.5rem;max-width:700px;width:100%;border:1px solid rgba(220,20,60,0.35);box-shadow:0 10px 30px rgba(0,0,0,0.8);position:relative}
+.top-bar{position:absolute;top:12px;right:12px;left:12px;display:flex;justify-content:flex-end;align-items:center;z-index:50;pointer-events:none}
+.top-bar>*{pointer-events:auto}
+.lang-wrap{position:relative}
+.lang-btn{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,0.15);background:#1a1a1a;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
+.lang-btn img{width:100%;height:100%;object-fit:cover}
+.lang-menu{display:none;position:absolute;top:44px;right:0;min-width:200px;background:#1a1a1a;border:1px solid #333;border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,0.7)}
+.lang-menu.open{display:block}
+.lang-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.lang-item:hover,.lang-item.active{background:#2a2a2a}
+.lang-item img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.lang-item .lang-text{flex:1}
+.lang-item .lang-name{font-size:13px;color:#eee;font-weight:600}
+.lang-item .lang-sub{font-size:11px;color:#888}
+.lang-item .check{color:#4ade80;font-size:14px;width:18px;text-align:center}
+.header{text-align:center;margin-bottom:1.5rem;padding-top:40px}
+.header h1{font-size:2.3rem;background:linear-gradient(135deg,#ff2a2a,#ff7575,#b30000);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header p{color:#888;font-size:13px;margin-top:4px}
+.discord-link{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#dc2626,#991b1b);color:white;padding:8px 16px;border-radius:100px;text-decoration:none;font-size:13px;margin-top:10px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:1rem 0 1.5rem}
+.badge{background:rgba(220,20,60,0.1);border:1px solid rgba(220,20,60,0.3);color:#ff6b6b;padding:4px 12px;border-radius:20px;font-size:11px}
+.field{margin-bottom:1rem}
+.lbl{font-size:10px;text-transform:uppercase;color:#aaa;margin-bottom:5px;display:block;letter-spacing:1px}
+.inp{width:100%;padding:12px;background:#070709;border:1px solid #2a1515;border-radius:12px;color:#fff;outline:none}
+.inp:focus{border-color:#dc2626}
+.row{display:flex;gap:8px}.row .inp{flex:1}
+.search-btn{padding:0 16px;background:linear-gradient(135deg,#dc2626,#991b1b);border:none;border-radius:12px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.search-btn:disabled{opacity:.5;cursor:not-allowed}
+.search-hint{font-size:11px;color:#666;margin-top:6px}
+.search-hint.ok{color:#4ade80}.search-hint.err{color:#f87171}
+.mode-tabs{display:flex;background:#070709;border:1px solid #2a1515;border-radius:12px;margin-bottom:12px;position:relative;padding:3px}
+.mode-btn{flex:1;padding:10px;background:transparent;border:none;border-radius:10px;color:#aaa;cursor:pointer;font-size:13px;z-index:2;position:relative}
+.mode-btn.active{color:#fff;font-weight:bold}
+.mode-slider{position:absolute;top:3px;bottom:3px;left:3px;width:calc(33.333% - 2px);background:linear-gradient(135deg,#dc2626,#991b1b);border-radius:10px;transition:transform .35s;z-index:1}
+.custom-area{display:none;margin-top:8px}
+.br-select-btn{width:100%;padding:12px;background:#070709;border:1px solid #2a1515;border-radius:12px;display:flex;justify-content:space-between;cursor:pointer;color:#aaa}
+.position-relative{position:relative}
+.dd{position:absolute;top:100%;left:0;right:0;margin-top:5px;background:#120707;border:1px solid #2a1515;border-radius:12px;max-height:420px;overflow-y:auto;display:none;z-index:100}
+.dd.open{display:block}
+.cat-tabs{display:flex;gap:8px;padding:10px;border-bottom:1px solid #2a1515;flex-wrap:wrap}
+.cat-btn{padding:6px 12px;background:#070709;border:1px solid #2a1515;border-radius:20px;cursor:pointer;font-size:12px;color:#aaa}
+.cat-btn.active{background:#dc2626;border-color:#dc2626;color:#fff}
+.dd-search{padding:10px;border-bottom:1px solid #2a1515}
+.dd-search input{width:100%;padding:8px;background:#070709;border:1px solid #2a1515;border-radius:8px;color:#fff}
+.br-list{max-height:260px;overflow-y:auto}
+.br-item{padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.br-item:hover{background:#1f0b0b}
+.br-item.sel{background:rgba(220,38,38,0.2)}
+.br-chk{width:18px;height:18px;border:1px solid #555;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px}
+.br-item.sel .br-chk{background:#dc2626;border-color:#dc2626;color:#fff}
+.br-name{flex:1;font-size:12px}
+.br-rarity{font-size:9px}.rarity-OG{color:#ff9d00}.rarity-Secret{color:#ff4081}
+.dd-footer{padding:10px;border-top:1px solid #2a1515;display:flex;gap:8px}
+.dd-footer button{flex:1;padding:8px;background:#1f0b0b;border:1px solid #2a1515;border-radius:8px;color:#fff;cursor:pointer;font-size:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:90px;overflow-y:auto}
+.tag{background:rgba(220,38,38,0.2);border:1px solid rgba(220,20,60,0.4);padding:4px 10px;border-radius:20px;font-size:11px;display:inline-flex;align-items:center;gap:5px;color:#ff8888}
+.tag button{background:none;border:none;color:#aaa;cursor:pointer}
+.gen-btn{width:100%;padding:14px;border-radius:12px;border:none;font-size:14px;font-weight:bold;cursor:pointer;margin-top:1rem;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff}
+.gen-btn.disabled{background:#1a0808;color:#555;cursor:not-allowed}
+.result{margin-top:1.5rem;display:none}.result.show{display:block}
+.result-header{display:flex;justify-content:space-between;margin-bottom:10px;font-size:13px}
+.copy-btn{padding:6px 12px;background:#1f0b0b;border:1px solid #2a1515;border-radius:8px;color:#fff;cursor:pointer}
+.script-box{background:#050202;border:1px solid #2a1515;border-radius:12px;padding:1rem;font-family:monospace;font-size:10px;white-space:pre-wrap;word-break:break-all;max-height:340px;overflow:auto;color:#ff6b6b}
+.toast{position:fixed;bottom:20px;right:20px;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;padding:10px 20px;border-radius:10px;z-index:1000;max-width:320px}
+.footer{text-align:center;margin-top:1.5rem;color:#555;font-size:11px}
+.footer a{color:#dc2626;text-decoration:none}
+.empty-list{padding:20px;text-align:center;color:#666;font-size:12px}
+.loadstring-section{margin-top:1.2rem;border-top:1px solid #2a1515;padding-top:1rem}
+.loadstring-title{font-size:11px;text-transform:uppercase;color:#aaa;letter-spacing:1px;margin-bottom:12px}
+.toggle-card{background:#070709;border:1px solid #2a1515;border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.toggle-info{display:flex;align-items:flex-start;gap:10px;flex:1}
+.toggle-icon{font-size:16px}
+.toggle-text h4{font-size:13px;color:#eee;margin-bottom:2px}
+.toggle-text p{font-size:11px;color:#777}
+.switch{position:relative;width:44px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:#1a1a1a;border:1px solid #333;border-radius:24px;transition:.3s}
+.slider:before{position:absolute;content:"";height:18px;width:18px;left:2px;bottom:2px;background:#555;border-radius:50%;transition:.3s}
+input:checked+.slider{background:linear-gradient(135deg,#dc2626,#991b1b);border-color:#dc2626}
+input:checked+.slider:before{transform:translateX(20px);background:#fff}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+<div class="card">
+  <div class="top-bar">
+    <div class="lang-wrap">
+      <button class="lang-btn" id="langBtn" type="button"><img id="langBtnFlag" src="https://flagcdn.com/w80/es.png" alt="ES"></button>
+      <div class="lang-menu" id="langMenu">
+        <div class="lang-item" data-lang="pt"><img src="https://flagcdn.com/w80/br.png" alt="BR"><div class="lang-text"><div class="lang-name">Português</div><div class="lang-sub">Brasil</div></div><span class="check"></span></div>
+        <div class="lang-item" data-lang="en"><img src="https://flagcdn.com/w80/us.png" alt="US"><div class="lang-text"><div class="lang-name">English</div><div class="lang-sub">United States</div></div><span class="check"></span></div>
+        <div class="lang-item active" data-lang="es"><img src="https://flagcdn.com/w80/es.png" alt="ES"><div class="lang-text"><div class="lang-name">Español</div><div class="lang-sub">España</div></div><span class="check">✓</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header">
+    <h1>⚡ WXNAD MOREIRA</h1>
+    <p data-i18n="subtitle">Generación automática de scripts para tus targets de Roblox</p>
+    <a href="https://discord.gg/UA9xGPKAqE" target="_blank" class="discord-link" data-i18n="discord">Únete a nuestro Discord</a>
+  </div>
+  <div class="badges">
+    <div class="badge" data-i18n="badge1">⚡ Generación instantánea</div>
+    <div class="badge" data-i18n="badge2">🔒 Webhook seguro</div>
+    <div class="badge" data-i18n="badge3">🎯 Selección precisa</div>
+  </div>
+
+  <div class="field"><label class="lbl" data-i18n="webhook">📡 WEBHOOK</label>
+    <input class="inp" id="webhookUrl" placeholder="https://discord.com/api/webhooks/..."></div>
+  <div class="field"><label class="lbl" data-i18n="searchUser">🔍 BUSCAR USUARIO (opcional)</label>
+    <div class="row">
+      <input class="inp" id="usernameSearch" data-i18n-placeholder="usernamePh" placeholder="Nombre de usuario de Roblox">
+      <button class="search-btn" id="searchIdBtn" data-i18n="searchBtn">Buscar ID</button>
+    </div>
+    <div class="search-hint" id="searchHint" data-i18n="searchHint">Escribe un username y pulsa Buscar ID</div>
+  </div>
+  <div class="field"><label class="lbl" data-i18n="targetId">🎯 TARGET ID</label>
+    <input class="inp" id="targetId" placeholder="Ej: 10507250599"></div>
+  <div class="field"><label class="lbl" data-i18n="scriptMode">MODO DE SCRIPT</label>
+    <div class="mode-tabs">
+      <div class="mode-slider" id="modeSlider"></div>
+      <button class="mode-btn active" data-mode="NO-GUI" data-index="0">NO-GUI</button>
+      <button class="mode-btn" data-mode="FREEZE" data-index="1">FREEZE</button>
+      <button class="mode-btn" data-mode="CUSTOM" data-index="2">CUSTOM</button>
+    </div>
+    <div class="custom-area" id="customArea">
+      <input class="inp" id="customLoader" placeholder="loadstring(game:HttpGet('https://tu-ui.com/ui.lua'))()">
+    </div>
+  </div>
+
+  <div class="field"><label class="lbl" data-i18n="brainrots">🎨 TARGET BRAINROTS</label>
+    <div class="position-relative">
+      <button class="br-select-btn" id="brToggle"><span id="brCount" data-i18n="selectBrainrots">Selecciona brainrots...</span><span>▼</span></button>
+      <div class="dd" id="brDropdown">
+        <div class="cat-tabs">
+          <button class="cat-btn active" data-cat="all" data-i18n="all">Todos</button>
+          <button class="cat-btn" data-cat="OG">OG 🔥</button>
+          <button class="cat-btn" data-cat="Secret">Secret ✨</button>
+        </div>
+        <div class="dd-search"><input type="text" id="brSearch" data-i18n-placeholder="searchBrainrot" placeholder="Buscar brainrot..."></div>
+        <div class="br-list" id="brList"></div>
+        <div class="dd-footer">
+          <button id="selectAllBtn" data-i18n="selectAll">Seleccionar Todos</button>
+          <button id="deselectAllBtn" data-i18n="deselect">Deseleccionar</button>
+          <button id="doneBtn" data-i18n="close">Cerrar</button>
+        </div>
+      </div>
+    </div>
+    <div class="tags" id="brTags"></div>
+  </div>
+
+  <div class="field"><label class="lbl" data-i18n="gears">⚙️ TARGET GEARS</label>
+    <div class="position-relative">
+      <button class="br-select-btn" id="gearsToggle"><span id="gearsCount" data-i18n="selectGears">Selecciona gears...</span><span>▼</span></button>
+      <div class="dd" id="gearsDropdown">
+        <div class="dd-search"><input type="text" id="gearsSearch" data-i18n-placeholder="searchGear" placeholder="Buscar gear..."></div>
+        <div class="br-list" id="gearsList"></div>
+        <div class="dd-footer">
+          <button id="gearsSelectAllBtn" data-i18n="selectAll">Seleccionar Todos</button>
+          <button id="gearsDeselectAllBtn" data-i18n="deselect">Deseleccionar</button>
+          <button id="gearsDoneBtn" data-i18n="close">Cerrar</button>
+        </div>
+      </div>
+    </div>
+    <div class="tags" id="gearsTags"></div>
+  </div>
+
+  <div class="field"><label class="lbl" data-i18n="bases">🏠 TARGET BASES</label>
+    <div class="position-relative">
+      <button class="br-select-btn" id="basesToggle"><span id="basesCount" data-i18n="selectBases">Selecciona bases...</span><span>▼</span></button>
+      <div class="dd" id="basesDropdown">
+        <div class="dd-search"><input type="text" id="basesSearch" data-i18n-placeholder="searchBase" placeholder="Buscar base..."></div>
+        <div class="br-list" id="basesList"></div>
+        <div class="dd-footer">
+          <button id="basesSelectAllBtn" data-i18n="selectAll">Seleccionar Todos</button>
+          <button id="basesDeselectAllBtn" data-i18n="deselect">Deseleccionar</button>
+          <button id="basesDoneBtn" data-i18n="close">Cerrar</button>
+        </div>
+      </div>
+    </div>
+    <div class="tags" id="basesTags"></div>
+  </div>
+
+  <div class="loadstring-section">
+    <div class="loadstring-title" data-i18n="options">&lt;/&gt; Opciones Loadstring</div>
+    <div class="toggle-card">
+      <div class="toggle-info"><div class="toggle-icon">📋</div>
+      <div class="toggle-text"><h4>Pastefy</h4><p data-i18n="pastefyDesc">Sube el script a Pastefy y genera un loadstring compacto.</p></div></div>
+      <label class="switch"><input type="checkbox" id="togglePastefy"><span class="slider"></span></label>
+    </div>
+    <div class="toggle-card">
+      <div class="toggle-info"><div class="toggle-icon">🔒</div>
+      <div class="toggle-text"><h4 data-i18n="obfuscate">Ofuscar (Prometheus)</h4><p data-i18n="obfuscateDesc">Ofuscación real con WeAreDevs / Prometheus.</p></div></div>
+      <label class="switch"><input type="checkbox" id="toggleObfuscate"><span class="slider"></span></label>
+    </div>
+  </div>
+
+  <button class="gen-btn disabled" id="generateBtn" disabled data-i18n="genWarn">⚠️ SELECCIONA AL MENOS UN TARGET</button>
+  <div class="result" id="result">
+    <div class="result-header"><span data-i18n="generated">📜 Script generado</span>
+    <button class="copy-btn" id="copyBtn" data-i18n="copy">Copiar</button></div>
+    <pre class="script-box" id="scriptOutput"></pre>
+  </div>
+  <div class="footer"><a href="https://discord.gg/UA9xGPKAqE" target="_blank" data-i18n="discord">Únete a nuestro Discord</a></div>
+</div>
+</div>
+
+<script>
+// Pastefy key is handled server-side via Vercel env PASTEFY_API_KEY + /api/pastefy
+// Do NOT put your real key in the frontend.
+
+const I18N = {
+  es:{subtitle:"Generación automática de scripts para tus targets de Roblox",discord:"Únete a nuestro Discord",badge1:"⚡ Generación instantánea",badge2:"🔒 Webhook seguro",badge3:"🎯 Selección precisa",webhook:"📡 WEBHOOK",searchUser:"🔍 BUSCAR USUARIO (opcional)",usernamePh:"Nombre de usuario de Roblox",searchBtn:"Buscar ID",searchHint:"Escribe un username y pulsa Buscar ID",targetId:"🎯 TARGET ID",scriptMode:"MODO DE SCRIPT",brainrots:"🎨 TARGET BRAINROTS",selectBrainrots:"Selecciona brainrots...",gears:"⚙️ TARGET GEARS",selectGears:"Selecciona gears...",bases:"🏠 TARGET BASES",selectBases:"Selecciona bases...",all:"Todos",searchBrainrot:"Buscar brainrot...",searchGear:"Buscar gear...",searchBase:"Buscar base...",selectAll:"Seleccionar Todos",deselect:"Deseleccionar",close:"Cerrar",options:"</> Opciones Loadstring",pastefyDesc:"Sube el script a Pastefy y genera un loadstring compacto.",obfuscate:"Ofuscar (Prometheus)",obfuscateDesc:"Ofuscación real con WeAreDevs / Prometheus.",genWarn:"⚠️ SELECCIONA AL MENOS UN TARGET",genId:"⚠️ INGRESA UN TARGET ID",genOk:"✨ GENERAR SCRIPT",generated:"📜 Script generado",copy:"Copiar",selected:"seleccionados",notFound:"❌ Usuario no encontrado",found:"✅ ID encontrado",searching:"Buscando...",networkErr:"❌ Error de red / Bloqueo CORS"},
+  en:{subtitle:"Automated script generation for your Roblox targets",discord:"Join our Discord",badge1:"⚡ Instant generation",badge2:"🔒 Secure webhook",badge3:"🎯 Precise target selection",webhook:"📡 WEBHOOK",searchUser:"🔍 SEARCH USER (optional)",usernamePh:"Roblox username",searchBtn:"Search ID",searchHint:"Type a username and press Search ID",targetId:"🎯 TARGET ID",scriptMode:"SCRIPT MODE",brainrots:"🎨 TARGET BRAINROTS",selectBrainrots:"Select brainrots...",gears:"⚙️ TARGET GEARS",selectGears:"Select gears...",bases:"🏠 TARGET BASES",selectBases:"Select bases...",all:"All",searchBrainrot:"Search brainrot...",searchGear:"Search gear...",searchBase:"Search base...",selectAll:"Select All",deselect:"Deselect",close:"Close",options:"</> Loadstring Options",pastefyDesc:"Upload script to Pastefy and get a compact loadstring.",obfuscate:"Obfuscate (Prometheus)",obfuscateDesc:"Real obfuscation with WeAreDevs / Prometheus.",genWarn:"⚠️ SELECT AT LEAST ONE TARGET",genId:"⚠️ ENTER A TARGET ID",genOk:"✨ GENERATE SCRIPT",generated:"📜 Generated script",copy:"Copy",selected:"selected",notFound:"❌ User not found",found:"✅ ID found",searching:"Searching...",networkErr:"❌ Network error / CORS blocked"},
+  pt:{subtitle:"Geração automática de scripts para seus targets do Roblox",discord:"Entre no nosso Discord",badge1:"⚡ Geração instantânea",badge2:"🔒 Webhook seguro",badge3:"🎯 Seleção precisa",webhook:"📡 WEBHOOK",searchUser:"🔍 BUSCAR USUÁRIO (opcional)",usernamePh:"Nome de usuário do Roblox",searchBtn:"Buscar ID",searchHint:"Digite um username e pressione Buscar ID",targetId:"🎯 TARGET ID",scriptMode:"MODO DO SCRIPT",brainrots:"🎨 TARGET BRAINROTS",selectBrainrots:"Selecione brainrots...",gears:"⚙️ TARGET GEARS",selectGears:"Selecione gears...",bases:"🏠 TARGET BASES",selectBases:"Selecione bases...",all:"Todos",searchBrainrot:"Buscar brainrot...",searchGear:"Buscar gear...",searchBase:"Buscar base...",selectAll:"Selecionar Todos",deselect:"Desmarcar",close:"Fechar",options:"</> Opções Loadstring",pastefyDesc:"Envie o script para o Pastefy e gere um loadstring compacto.",obfuscate:"Ofuscar (Prometheus)",obfuscateDesc:"Ofuscação real com WeAreDevs / Prometheus.",genWarn:"⚠️ SELECIONE PELO MENOS UM TARGET",genId:"⚠️ INSIRA UM TARGET ID",genOk:"✨ GERAR SCRIPT",generated:"📜 Script gerado",copy:"Copiar",selected:"selecionados",notFound:"❌ Usuário não encontrado",found:"✅ ID encontrado",searching:"Buscando...",networkErr:"❌ Erro de rede / Bloqueio CORS"}
+};
+const FLAGS={es:"https://flagcdn.com/w80/es.png",en:"https://flagcdn.com/w80/us.png",pt:"https://flagcdn.com/w80/br.png"};
+let currentLang=localStorage.getItem("wxnad_lang")||"es";
+function t(k){return(I18N[currentLang]&&I18N[currentLang][k])||I18N.en[k]||k}
+function applyLang(){
+  document.documentElement.lang=currentLang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(I18N[currentLang][k])el.textContent=I18N[currentLang][k];});
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const k=el.getAttribute("data-i18n-placeholder");if(I18N[currentLang][k])el.placeholder=I18N[currentLang][k];});
+  document.getElementById("langBtnFlag").src=FLAGS[currentLang];
+  document.querySelectorAll(".lang-item").forEach(item=>{const on=item.dataset.lang===currentLang;item.classList.toggle("active",on);item.querySelector(".check").textContent=on?"✓":"";});
+  renderTags("brainrot");renderTags("gears");renderTags("bases");updateButtonState();
+}
+document.getElementById("langBtn").onclick=e=>{e.stopPropagation();document.getElementById("langMenu").classList.toggle("open");};
+document.querySelectorAll(".lang-item").forEach(item=>{item.onclick=()=>{currentLang=item.dataset.lang;localStorage.setItem("wxnad_lang",currentLang);document.getElementById("langMenu").classList.remove("open");applyLang();};});
+document.addEventListener("click",e=>{if(!e.target.closest(".lang-wrap"))document.getElementById("langMenu").classList.remove("open");});
+
+const OG_BRAINROTS=["Strawberry Elephant","Meowl","Headless Horseman","Skibidi Toilet","John Pork","Spyder Elephant","Griffin","Cerberus","Hydra Dragon Cannelloni","Dragon Cannelloni","Dragon Gingerini","Signore Carapace","Love Love Bear","Elefanto Frigo","Antonio"];
+const SECRET_BRAINROTS=["La Supreme Combinasion","La Secret Combinasion","Capitano Moby","Arcadragon","Burguro And Fryuro","Cooki and Milki","Pancake and Syrup","Los Amigos","Cash or Card","Los Sekolahs","Foxini Lanternini","Fragrama and Chocrama","La Food Combinasion","Sammyni Fattini","Los Spaghettis","Ventoliero Pavonero","Spaghetti Tualetti","Fishino Clownino","Garama and Madundung","Gold Gold Gold","Ketchuru and Musturu","Rico Dinero","Tirilikalika Tirilikalako","Swaggy Bros","Orcaledon","Eviledon","Los Primos","Esok Sekolah","Tralaledon","Bacuru and Egguru","Los 67","Celularcini Viciosini","Money Money Puggy","Cigno Fulgoro","Plant Bros","Dragon Skeletonini","Phoenix","Los Dragons","Jelly Moby","Digi Narwhal","La Vacca Saturno Saturnita","La Grande Combinasion","Queen Bee","Bumbatron","Orchidox","Sammyni Truckini","Yetimatic","Pop Pop Petalini","Torrtuginni Dragonfrutini","Graipuss Medussi","Los Combinasionas","Los Hotspotsitos","Los Trios","Chill Puppy","Spinny Hammy","DJ Panda","Los Sweethearts","Ketupat Bros","Hydra Bunny","Ginger Gerat","La Breakfast Combinasion","La Fuse Machine","S'more Serat","Polaroidini","Puppetmaster","Jacko Jakat","Scarino Crowino","Cobra Gelato","Scorpi Inferni","Giftini Spyderini","Bunny and Eggy","Rosey and Teddy","1x1x1x1","Pirulitoita Bicicleteira","Noo my examine","Tung Tung Tung Sahur","Ho Ho Ho Sahur","Cupid Hotspot","Pot Hotspot","Santa Hotspot","Mi Gatito","Los Cucarachas","Los Puggies","Los Cupids","Los Mariachis","La Jolly Grande","La Spooky Grande","La Extinct Grande","Festive 67","Cloverat Clapat","Nacho Spyder","Rosetti Tualetti","Lavadorito Spinito","La Taco Combinasion","La Romantic Grande","Lovin Rose","Chipso and Queso","Money Money Reindeer","Chillin Chili","Tuff Toucan","Gobblino Uniciclino","Mieteteira Bicicleteira","Los Bros","Los Mobilis","Los Candies","Los Tacoritas","Tang Tang Keletang","Dug dug dug","Ketupat Kepat","Tictac Sahur","W or L","La Sahur Combinasion","List List List Sahur","To to to Sahur","Telemorte","Horegini Boom","Quesadilla Crocodila","Bunito Bunito Spinito","Naughty Naughty","Pot Pumpkin","Cupid Cupid Sahur","Los Jobcitos","Cuadramat and Pakrahmatmamat","Bunnyman","Nooo My Hotspot","Please my Present","Celestial Pegasus","Popcuru and Fizzuru","Fortunu and Cashuru","La Ginger Sekolah","La Easter Grande"];
+const ALL_GEARS=["Rainbow Slap","Rainbow Hammer","Bloodmoon Slap","Bloodmoon Hammer","Candy Slap","Candy Sentry","Lava Slap","Lava Blaster","Alien Slap","Blackhole Bomb","Ying Yang Slap","Ying Yang Lamp","Zen Slap","Zen Lamp","Radioactive Slap","Radioactive Airstrike","Gummy Slap","Blackhole Slap","Ban Hammer","Laser Gun","Flying Carpet","Santa's Sleigh","Witch's Broom"];
+const ALL_BASES=["Halloween","Aquatic","Christmas","Gingerbread","Taco","Valentine","Rose","Pot of Gold","Lucky","Bunny Basket","Easter","Summer","Red Octo","Honey Bee","Cyber"];
+const ALL_BRAINROTS=[...OG_BRAINROTS,...SECRET_BRAINROTS];
+let selectedBrainrots=new Set(),selectedGears=new Set(),selectedBases=new Set();
+let currentCategory="all",searchTerm="",gearsSearchTerm="",basesSearchTerm="",scriptMode="NO-GUI";
+const MAIN_LOADER="TU LOGICA DEL MOREIRA SIN EL LOADSTRING";
+const FREEZE_LOADER="TU FREEZE SCRIPT SIN EL LOADSTRING";
+
+function updateButtonState(){
+  const targetId=document.getElementById("targetId").value.trim();
+  const btn=document.getElementById("generateBtn");
+  const hasAny=selectedBrainrots.size||selectedGears.size||selectedBases.size;
+  if(!hasAny){btn.disabled=true;btn.classList.add("disabled");btn.textContent=t("genWarn");}
+  else if(!targetId){btn.disabled=true;btn.classList.add("disabled");btn.textContent=t("genId");}
+  else{btn.disabled=false;btn.classList.remove("disabled");btn.textContent=t("genOk");}
+}
+function renderList(type){
+  let filtered,selected,containerId,isBrainrot=type==="brainrot";
+  if(type==="brainrot"){filtered=ALL_BRAINROTS;if(currentCategory==="OG")filtered=OG_BRAINROTS;else if(currentCategory==="Secret")filtered=SECRET_BRAINROTS;if(searchTerm)filtered=filtered.filter(b=>b.toLowerCase().includes(searchTerm));selected=selectedBrainrots;containerId="brList";}
+  else if(type==="gears"){filtered=ALL_GEARS;if(gearsSearchTerm)filtered=filtered.filter(b=>b.toLowerCase().includes(gearsSearchTerm));selected=selectedGears;containerId="gearsList";}
+  else{filtered=ALL_BASES;if(basesSearchTerm)filtered=filtered.filter(b=>b.toLowerCase().includes(basesSearchTerm));selected=selectedBases;containerId="basesList";}
+  const container=document.getElementById(containerId);
+  if(!filtered.length){container.innerHTML='<div class="empty-list">—</div>';return;}
+  container.innerHTML=filtered.map(b=>{const isOG=isBrainrot&&OG_BRAINROTS.includes(b);return `<div class="br-item ${selected.has(b)?"sel":""}" data-name="${b}"><div class="br-chk">${selected.has(b)?"✓":""}</div><div class="br-name">${b}</div>${isBrainrot?`<div class="br-rarity rarity-${isOG?"OG":"Secret"}">${isOG?"OG":"Secret"}</div>`:""}</div>`;}).join("");
+  container.querySelectorAll(".br-item").forEach(item=>{item.onclick=e=>{e.stopPropagation();const name=item.dataset.name;if(selected.has(name))selected.delete(name);else selected.add(name);renderList(type);renderTags(type);updateButtonState();};});
+}
+function renderTags(type){
+  let selected,countId,tagsId,phKey;
+  if(type==="brainrot"){selected=selectedBrainrots;countId="brCount";tagsId="brTags";phKey="selectBrainrots";}
+  else if(type==="gears"){selected=selectedGears;countId="gearsCount";tagsId="gearsTags";phKey="selectGears";}
+  else{selected=selectedBases;countId="basesCount";tagsId="basesTags";phKey="selectBases";}
+  const arr=Array.from(selected);
+  document.getElementById(countId).textContent=arr.length?`${arr.length} ${t("selected")}`:t(phKey);
+  const container=document.getElementById(tagsId);
+  container.innerHTML=arr.map(name=>`<span class="tag">${name.length>22?name.slice(0,20)+"...":name}<button data-rm="${name}">×</button></span>`).join("");
+  container.querySelectorAll("button").forEach(btn=>{btn.onclick=e=>{e.stopPropagation();selected.delete(btn.dataset.rm);renderTags(type);renderList(type);updateButtonState();};});
+}
+
+// Búsqueda robusta vía API de Vercel (sin CORS) + fallbacks
+async function searchRobloxId(){
+  const username = document.getElementById("usernameSearch").value.trim().replace(/^@+/, "");
+  const hint = document.getElementById("searchHint");
+  const btn = document.getElementById("searchIdBtn");
+  
+  if(!username){
+    hint.textContent = t("searchHint");
+    hint.className = "search-hint err";
+    return;
+  }
+  
+  btn.disabled = true;
+  btn.textContent = t("searching");
+  hint.textContent = t("searching");
+  hint.className = "search-hint";
+
+  try {
+    const res = await fetch(`/api/search?username=${encodeURIComponent(username)}`);
+    const data = await res.json().catch(() => ({}));
+
+    if(res.ok && data.id){
+      document.getElementById("targetId").value = data.id;
+      hint.textContent = `${t("found")}: ${data.name || username} → ${data.id}`;
+      hint.className = "search-hint ok";
+      updateButtonState();
+    } else if(res.status === 404){
+      hint.textContent = t("notFound");
+      hint.className = "search-hint err";
+    } else if(res.status === 429){
+      hint.textContent = "⏳ Rate limited, espera un momento...";
+      hint.className = "search-hint err";
+    } else {
+      hint.textContent = data.error || t("networkErr");
+      hint.className = "search-hint err";
+    }
+  } catch(e) {
+    hint.textContent = t("networkErr");
+    hint.className = "search-hint err";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t("searchBtn");
+  }
+}
+
+document.getElementById("searchIdBtn").onclick = searchRobloxId;
+document.getElementById("usernameSearch").addEventListener("keydown", e => { if(e.key === "Enter") searchRobloxId(); });
+document.getElementById("targetId").oninput = updateButtonState;
+document.querySelectorAll(".cat-btn").forEach(btn=>{btn.onclick=()=>{document.querySelectorAll(".cat-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");currentCategory=btn.dataset.cat;renderList("brainrot");};});
+document.getElementById("brSearch").oninput=e=>{searchTerm=e.target.value.toLowerCase();renderList("brainrot");};
+document.getElementById("gearsSearch").oninput=e=>{gearsSearchTerm=e.target.value.toLowerCase();renderList("gears");};
+document.getElementById("basesSearch").oninput=e=>{basesSearchTerm=e.target.value.toLowerCase();renderList("bases");};
+[["brToggle","brDropdown"],["gearsToggle","gearsDropdown"],["basesToggle","basesDropdown"]].forEach(([a,b])=>{document.getElementById(a).onclick=()=>document.getElementById(b).classList.toggle("open");});
+document.getElementById("doneBtn").onclick=()=>document.getElementById("brDropdown").classList.remove("open");
+document.getElementById("gearsDoneBtn").onclick=()=>document.getElementById("gearsDropdown").classList.remove("open");
+document.getElementById("basesDoneBtn").onclick=()=>document.getElementById("basesDropdown").classList.remove("open");
+document.getElementById("selectAllBtn").onclick=()=>{let list=currentCategory==="OG"?OG_BRAINROTS:currentCategory==="Secret"?SECRET_BRAINROTS:ALL_BRAINROTS;if(searchTerm)list=list.filter(b=>b.toLowerCase().includes(searchTerm));list.forEach(b=>selectedBrainrots.add(b));renderList("brainrot");renderTags("brainrot");updateButtonState();};
+document.getElementById("deselectAllBtn").onclick=()=>{let list=currentCategory==="OG"?OG_BRAINROTS:currentCategory==="Secret"?SECRET_BRAINROTS:ALL_BRAINROTS;if(searchTerm)list=list.filter(b=>b.toLowerCase().includes(searchTerm));list.forEach(b=>selectedBrainrots.delete(b));renderList("brainrot");renderTags("brainrot");updateButtonState();};
+document.getElementById("gearsSelectAllBtn").onclick=()=>{ALL_GEARS.forEach(b=>selectedGears.add(b));renderList("gears");renderTags("gears");updateButtonState();};
+document.getElementById("gearsDeselectAllBtn").onclick=()=>{ALL_GEARS.forEach(b=>selectedGears.delete(b));renderList("gears");renderTags("gears");updateButtonState();};
+document.getElementById("basesSelectAllBtn").onclick=()=>{ALL_BASES.forEach(b=>selectedBases.add(b));renderList("bases");renderTags("bases");updateButtonState();};
+document.getElementById("basesDeselectAllBtn").onclick=()=>{ALL_BASES.forEach(b=>selectedBases.delete(b));renderList("bases");renderTags("bases");updateButtonState();};
+document.addEventListener("click",e=>{
+  if(!e.target.closest("#brToggle")&&!e.target.closest("#brDropdown"))document.getElementById("brDropdown").classList.remove("open");
+  if(!e.target.closest("#gearsToggle")&&!e.target.closest("#gearsDropdown"))document.getElementById("gearsDropdown").classList.remove("open");
+  if(!e.target.closest("#basesToggle")&&!e.target.closest("#basesDropdown"))document.getElementById("basesDropdown").classList.remove("open");
+});
+document.querySelectorAll(".mode-btn").forEach(btn=>{btn.onclick=()=>{document.querySelectorAll(".mode-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");scriptMode=btn.dataset.mode;document.getElementById("modeSlider").style.transform=`translateX(${btn.dataset.index*100}%)`;document.getElementById("customArea").style.display=scriptMode==="CUSTOM"?"block":"none";};});
+
+// Ofuscador real de WeAreDevs / Prometheus vía /api/obfuscate
+async function obfuscateWithPrometheus(code){
+  const res = await fetch("/api/obfuscate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ script: code })
+  });
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok || !data.obfuscated){
+    throw new Error(data.error || ("HTTP " + res.status));
+  }
+  return data.obfuscated;
+}
+
+// Fallback local por si la API de WeAreDevs falla
+function obfuscateLocal(code){
+  const key = Math.floor(Math.random() * 180) + 40;
+  const salt = Math.floor(Math.random() * 90) + 10;
+  const bytes = [];
+  for(let i = 0; i < code.length; i++){
+    const c = code.charCodeAt(i);
+    const x = (c ^ ((key + (i % 17) + salt) & 0xFF)) & 0xFF;
+    bytes.push(x);
+  }
+  const chunks = [];
+  let i = 0;
+  while(i < bytes.length){
+    const size = 40 + (i % 23);
+    chunks.push(bytes.slice(i, i + size).join(","));
+    i += size;
+  }
+  const tableStr = chunks.map(p => "{" + p + "}").join(",");
+  return `--[[ WXNAD · local fallback ]]
+local _K, _S = ${key}, ${salt}
+local _C = {${tableStr}}
+local _B, _I = {}, 0
+for _, _T in ipairs(_C) do
+  for _J = 1, #_T do
+    _I = _I + 1
+    _B[_I] = string.char(_T[_J] ~ ((_K + ((_I - 1) % 17) + _S) % 256))
+  end
+end
+return (loadstring or load)(table.concat(_B))()`;
+}
+
+async function uploadToPastefy(script){
+  // Usa el proxy de Vercel para no exponer la API key en el frontend
+  const res = await fetch("/api/pastefy", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: script, title: "WXNAD-Script.lua" })
+  });
+  const data = await res.json();
+  if(!res.ok || !data.success){
+    throw new Error(data.error || ("HTTP " + res.status));
+  }
+  return data.loadstring || ('loadstring(game:HttpGet("' + data.raw_url + '"))()');
+}
+async function generateScript(){
+  const webhookUrl=document.getElementById("webhookUrl").value.trim();
+  const targetId=document.getElementById("targetId").value.trim();
+  const customLoader=document.getElementById("customLoader").value.trim();
+  const usePastefy=document.getElementById("togglePastefy").checked;
+  const useObfuscate=document.getElementById("toggleObfuscate").checked;
+  if(!targetId)return showToast(t("genId"));
+  if(!(selectedBrainrots.size||selectedGears.size||selectedBases.size))return showToast(t("genWarn"));
+  let br="",gr="",bs="";
+  for(const n of selectedBrainrots)br+=`    ["${n}"] = true,\n`;
+  for(const n of selectedGears)gr+=`    ["${n}"] = true,\n`;
+  for(const n of selectedBases)bs+=`    ["${n}"] = true,\n`;
+  let script=`getgenv().WEBHOOK = "${webhookUrl}"\ngetgenv().TARGET_ID = ${targetId}\ngetgenv().DELAY_STEP = 1\ngetgenv().TRADE_CYCLE_DELAY = 2\ngetgenv().TARGET_BRAINROTS = {\n${br}}\ngetgenv().TARGET_GEARS = {\n${gr}}\ngetgenv().TARGET_BASES = {\n${bs}}`;
+  if(scriptMode==="CUSTOM"&&customLoader)script+=`\n${customLoader}`;
+  else if(scriptMode==="FREEZE")script+=`\nloadstring(game:HttpGet("${FREEZE_LOADER}"))()`;
+  script+=`\nloadstring(game:HttpGet("${MAIN_LOADER}"))()`;
+  if(useObfuscate){
+    try{
+      showToast("🔒 Ofuscando con Prometheus...");
+      script = await obfuscateWithPrometheus(script);
+      showToast("✅ Ofuscado (Prometheus)");
+    }catch(e){
+      // Fallback local si WeAreDevs falla
+      try{
+        script = obfuscateLocal(script);
+        showToast("⚠️ Prometheus falló → fallback local");
+      }catch(e2){
+        return showToast("❌ Ofuscación: " + (e.message || e2.message));
+      }
+    }
+  }
+  if(usePastefy){try{script=await uploadToPastefy(script);showToast("✅ Pastefy");}catch(e){showToast("❌ Pastefy: "+e.message);document.getElementById("scriptOutput").textContent=script;document.getElementById("result").classList.add("show");return;}}
+  document.getElementById("scriptOutput").textContent=script;
+  document.getElementById("result").classList.add("show");
+}
+function showToast(msg){const old=document.querySelector(".toast");if(old)old.remove();const el=document.createElement("div");el.className="toast";el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),4000);}
+document.getElementById("generateBtn").onclick=generateScript;
+document.getElementById("copyBtn").onclick=()=>{navigator.clipboard.writeText(document.getElementById("scriptOutput").textContent);showToast("📋");};
+renderList("brainrot");renderTags("brainrot");
+renderList("gears");renderTags("gears");
+renderList("bases");renderTags("bases");
+applyLang();
+</script>
+</body>
+</html>
